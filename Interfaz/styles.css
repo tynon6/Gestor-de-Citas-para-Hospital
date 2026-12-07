@@ -910,7 +910,32 @@ textarea:focus {
 .master-item-body { padding: 10px 17px 16px; color: #506d91; }
 .master-item-body p { margin: 7px 0; line-height: 1.5; overflow-wrap: anywhere; }
 .master-item-body .actions { margin-top: 14px; }
-.master-item > .btn { margin: 0 17px 16px; }
+.offboarding-reason-form {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid #c8daf2;
+    border-radius: 12px;
+    background: #f5f9ff;
+}
+.offboarding-reason-form label { display: grid; gap: 8px; color: #123567; font-weight: 700; }
+.offboarding-reason-form textarea {
+    width: 100%;
+    min-height: 110px;
+    resize: vertical;
+    border: 1px solid #b9cde7;
+    border-radius: 9px;
+    padding: 11px 12px;
+    color: #203d63;
+    background: #fff;
+    font: inherit;
+    font-weight: 400;
+}
+.offboarding-reason-form textarea:focus { outline: 3px solid rgba(43, 143, 223, .2); border-color: #2b8fdf; }
+.offboarding-reason-form .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.offboarding-reason-form .message { margin: 0; }
+.master-item-body > .btn { margin-top: 12px; }
 
 @media (max-width: 640px) {
     .master-section > summary { padding: 17px; }

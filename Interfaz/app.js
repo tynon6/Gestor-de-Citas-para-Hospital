@@ -893,6 +893,68 @@ async function initPanelMaestra() {
         element.append(body);
         return element;
     };
+    const attachOffboardingEditor = (element, trigger, name, endpoint) => {
+        trigger.addEventListener("click", () => {
+            const body = element.querySelector(".master-item-body");
+            const existingForm = body.querySelector(".offboarding-reason-form");
+            if (existingForm) {
+                existingForm.remove();
+                trigger.hidden = false;
+                return;
+            }
+
+            trigger.hidden = true;
+            const form = document.createElement("form");
+            form.className = "offboarding-reason-form";
+            const label = document.createElement("label");
+            label.textContent = `Motivo para dar de baja a ${name}`;
+            const reason = document.createElement("textarea");
+            reason.required = true;
+            reason.minLength = 5;
+            reason.maxLength = 1000;
+            reason.rows = 4;
+            reason.placeholder = "Escribe aquí el motivo de la baja…";
+            label.append(reason);
+
+            const formMessage = document.createElement("p");
+            formMessage.className = "message hidden";
+            formMessage.setAttribute("aria-live", "polite");
+            const actions = document.createElement("div");
+            actions.className = "actions";
+            const confirm = document.createElement("button");
+            confirm.type = "submit";
+            confirm.className = "btn btn-danger";
+            confirm.textContent = "Confirmar baja";
+            const close = document.createElement("button");
+            close.type = "button";
+            close.className = "btn btn-secondary";
+            close.textContent = "Cerrar";
+            close.addEventListener("click", () => {
+                form.remove();
+                trigger.hidden = false;
+            });
+            actions.append(confirm, close);
+            form.append(label, formMessage, actions);
+            body.append(form);
+            reason.focus();
+
+            form.addEventListener("submit", async event => {
+                event.preventDefault();
+                confirm.disabled = true;
+                close.disabled = true;
+                formMessage.classList.add("hidden");
+                try {
+                    await api(endpoint, { method: "POST", body: JSON.stringify({ motivo: reason.value.trim() }) });
+                    await load();
+                } catch (error) {
+                    formMessage.textContent = error.message;
+                    formMessage.className = "message error";
+                    confirm.disabled = false;
+                    close.disabled = false;
+                }
+            });
+        });
+    };
     const setCount = (id, count) => { $(`#${id}`).textContent = String(count); };
     const load = async () => {
         notice.textContent = "Cargando información…";
@@ -938,13 +1000,8 @@ async function initPanelMaestra() {
                 const element = card(name, [`${item.especialidad} · ${item.edad} años · ${item.sexo}`, `Usuario: ${item.nombreUsuario} · Correo: ${item.correo}`, `Estado: ${item.activo ? "Activo" : "Inactivo"}`]);
                 if (item.activo) {
                     const button = document.createElement("button"); button.type = "button"; button.className = "btn btn-danger"; button.textContent = "Dar de baja";
-                    button.addEventListener("click", async () => {
-                        const reason = window.prompt(`Motivo para dar de baja a ${name} (mínimo 5 caracteres):`);
-                        if (!reason) return;
-                        button.disabled = true;
-                        try { await api(`/maestra/medicos/${item.id}/baja`, { method: "POST", body: JSON.stringify({ motivo: reason }) }); await load(); }
-                        catch (error) { notice.className = "message error"; notice.textContent = error.message; button.disabled = false; }
-                    }); element.append(button);
+                    attachOffboardingEditor(element, button, name, `/maestra/medicos/${item.id}/baja`);
+                    element.querySelector(".master-item-body").append(button);
                 }
                 doctors.append(element);
             });
@@ -953,13 +1010,8 @@ async function initPanelMaestra() {
                 const element = card(name, [`${item.edad} años · Usuario: ${item.nombreUsuario}`, `Correo: ${item.correo} · Estado: ${item.activo ? "Activo" : "Inactivo"}`]);
                 if (item.activo) {
                     const button = document.createElement("button"); button.type = "button"; button.className = "btn btn-danger"; button.textContent = "Dar de baja";
-                    button.addEventListener("click", async () => {
-                        const reason = window.prompt(`Motivo para dar de baja a ${name} (mínimo 5 caracteres):`);
-                        if (!reason) return;
-                        button.disabled = true;
-                        try { await api(`/maestra/enfermeros/${item.id}/baja`, { method: "POST", body: JSON.stringify({ motivo: reason }) }); await load(); }
-                        catch (error) { notice.className = "message error"; notice.textContent = error.message; button.disabled = false; }
-                    }); element.append(button);
+                    attachOffboardingEditor(element, button, name, `/maestra/enfermeros/${item.id}/baja`);
+                    element.querySelector(".master-item-body").append(button);
                 }
                 nurses.append(element);
             });
